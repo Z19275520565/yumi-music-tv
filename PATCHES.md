@@ -1,7 +1,7 @@
-# 补丁说明 v1.0.47 → v1.0.57
+# 补丁说明 v1.0.47 → v1.0.71
 
 这批改动基于 **v1.0.46 官方包 apktool 反编译**（无源码），全部为 smali 层定点修改，逐版可叠加。
-每个版本的 APK 已发布在 fork 的 Releases（tag `v1.0.47` ~ `v1.0.57`），文件名统一为 `YUMI-MUSIC-TV-<version>.apk`。
+每个版本的 APK 已发布在 fork 的 Releases（tag `v1.0.47` ~ `v1.0.71`），文件名统一为 `YUMI-MUSIC-TV-<version>.apk`。
 
 > 所有修改均未改动包名、签名逻辑与更新检查地址；签名使用自建 keystore，与原包不同，**用户从 1.0.8 升级到这批包需先卸载**。
 
@@ -129,15 +129,88 @@ const-string v1, "/download"
 const-string v1, "kuwo.cn/client"
 ```
 
-> **结论：原唱问题目前未解决，不建议按 1.0.55 的思路走。** 下一步方向是在候选阶段做**排除**（剔除带括号的改版、翻唱关键词），而不动评分，避免再次出现候选全空。
+> **结论：原唱问题不要用评分解决。** 1.0.71 已用"检索结果阶段排除"的方式修好，见下一节。
+
+---
+
+## 1.0.71 搜索结果过滤 DJ / 翻唱 / 伴奏（已模拟器验证）
+
+**文件**：`smali/yumi/music/tv/Gray.smali`、`smali/yumi/music/tv/SearchScene.smali`
+
+**现象**：搜 `zhoujielun` 返回 40 首，歌名本身带 `(DJ 阿若版)`、`(完整版|DJ彭鹏版)`、`(纯音乐)`、`(女声版)`，选哪首都播到改版。
+
+**做法**：在 `Gray` 里加一条改版关键词正则和一个判定方法，然后在结果列表的 getter 里做一次排除。
+
+```smali
+# Gray.smali：类字段
+.field public static final ALT:Ljava/util/regex/Pattern;
+
+# clinit 里
+const-string v0, "[\uff08(\[\u3010][^\uff09)\]\u3011]*(DJ|dj|Dj|\u4f34\u594f|\u7ffb\u5531|\u7eaf\u97f3\u4e50|\u94c3\u58f0|\u7247\u6bb5|\u6162\u6447|\u6296\u97f3|\u52a0\u5feb|\u964d\u8c03|\u5347\u8c03|\u5973\u58f0\u7248|\u7537\u58f0\u7248)"
+invoke-static {v0}, Ljava/util/regex/Pattern;->compile(Ljava/lang/String;)Ljava/util/regex/Pattern;
+move-result-object v0
+sput-object v0, Lyumi/music/tv/Gray;->ALT:Ljava/util/regex/Pattern;
+
+# 判定：null 安全，命中即视为改版
+.method public static isAlt(Ljava/lang/String;)Z
+    .locals 3
+    const/4 v0, 0x0
+    if-nez p0, :ok
+    sget-object v1, Lyumi/music/tv/Gray;->ALT:Ljava/util/regex/Pattern;
+    invoke-virtual {v1, p0}, Ljava/util/regex/Pattern;->matcher(Ljava/lang/CharSequence;)Ljava/util/regex/Matcher;
+    move-result-object v1
+    invoke-virtual {v1}, Ljava/util/regex/Matcher;->find()Z
+    move-result v0
+    :ok
+    return v0
+.end method
+```
+
+`SearchScene.access$900`（列表 getter）改成"正序扫描 → 只把非改版加进新表 → clear + addAll 回写"：
+
+```smali
+.method static synthetic access$900(Lyumi/music/tv/SearchScene;)Ljava/util/List;
+    .locals 6
+    iget-object v0, p0, Lyumi/music/tv/SearchScene;->songs:Ljava/util/List;
+    new-instance v1, Ljava/util/ArrayList;
+    invoke-direct {v1}, Ljava/util/ArrayList;-><init>()V
+    const/4 v2, 0x0
+    :alt_loop
+    invoke-interface {v0}, Ljava/util/List;->size()I
+    move-result v3
+    if-ge v2, v3, :alt_done
+    invoke-interface {v0, v2}, Ljava/util/List;->get(I)Ljava/lang/Object;
+    move-result-object v4
+    check-cast v4, Lyumi/music/tv/model/Song;
+    iget-object v5, v4, Lyumi/music/tv/model/Song;->name:Ljava/lang/String;
+    invoke-static {v5}, Lyumi/music/tv/Gray;->isAlt(Ljava/lang/String;)Z
+    move-result v5
+    if-nez v5, :alt_next          # 是改版 → 丢弃
+    invoke-interface {v1, v4}, Ljava/util/List;->add(Ljava/lang/Object;)Z
+    :alt_next
+    add-int/lit8 v2, v2, 0x1
+    goto :alt_loop
+    :alt_done
+    invoke-interface {v0}, Ljava/util/List;->clear()V
+    invoke-interface {v0, v1}, Ljava/util/List;->addAll(Ljava/util/Collection;)Z
+    return-object v0
+.end method
+```
+
+**踩过的坑（同类改动可直接避开）**
+- 过滤不能写在 `SearchScene.ok()`、`applyScope()`、`SearchScene$5$1.run()` 里 —— 那三处插入的循环在运行时整体不执行（`size()` 正确、`if-gez` 也正确，但循环体一条都不跑）。写在 `access$900` 这个 getter 里才生效。
+- 用"倒序 `if-gez` + 就地 `remove`"不生效，改成"正序 `if-ge` + 建新表 + `clear`/`addAll`"就生效。
+- 判定条件别写反：`if-eqz isAlt, :next` 会保留 DJ 版、删掉原唱（1.0.69 现象），正确是 `if-nez`。
+
+**结果**：`zhoujielun` 40 首 → 35 首，`(DJ 阿若版)`/`(纯音乐)`/`(女声版)` 全部消失，列表恢复正常原唱；`结果 35 首`。
 
 ---
 
 ## 已知未解决
 
-1. **原唱判定** —— 见上，候选评分不能用作淘汰条件。
+1. ~~**原唱判定**~~ —— 1.0.71 已在检索结果阶段解决（见上）。
 2. **部分歌曲变速 0.5 / 0.3 倍并伴随卡顿** —— `Mp3Player` 解析 MP3 帧头时未读 MPEG version 位：采样率表按 `{44100, 48000, 32000, 22050}` 直接按下标取值，`index == 3` 时强制 22050，MPEG2 / MPEG2.5 与 AAC 流会被配错 `MediaCodec` 采样率，需要按 version 位重新换算。
-3. 上述 1.0.51 ~ 1.0.57 版本除 1.0.49 / 1.0.50 外均**未经真机完整验证**。
+3. 1.0.58 ~ 1.0.71 在雷电模拟器（MiTV4A / Android 9）上验证；1.0.51 ~ 1.0.57 除 1.0.49 / 1.0.50 外未完整验证。
 
 ---
 

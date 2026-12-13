@@ -1,8 +1,79 @@
 --- a/smali/yumi/music/tv/Gray.smali
 +++ b/smali/yumi/music/tv/Gray.smali
-@@ -1041,35 +1041,64 @@
+@@ -36,6 +36,8 @@
+ 
+ .field private static final PUNCT:Ljava/util/regex/Pattern;
+ 
++.field public static final ALT:Ljava/util/regex/Pattern;
++
+ .field private static final SPAM:Ljava/util/regex/Pattern;
+ 
+ .field private static final TAG:Ljava/util/regex/Pattern;
+@@ -80,6 +82,15 @@
+ 
+     sput-object v0, Lyumi/music/tv/Gray;->PUNCT:Ljava/util/regex/Pattern;
+ 
++    .line 37
++    const-string v0, "[\uff08(\\[\u3010][^\uff09)\\]\u3011]*(DJ|dj|Dj|\u4f34\u594f|\u7ffb\u5531|\u7eaf\u97f3\u4e50|\u94c3\u58f0|\u7247\u6bb5|\u6162\u6447|\u6296\u97f3|\u52a0\u5feb|\u964d\u8c03|\u5347\u8c03|\u5973\u58f0\u7248|\u7537\u58f0\u7248)"
++
++    invoke-static {v0}, Ljava/util/regex/Pattern;->compile(Ljava/lang/String;)Ljava/util/regex/Pattern;
++
++    move-result-object v0
++
++    sput-object v0, Lyumi/music/tv/Gray;->ALT:Ljava/util/regex/Pattern;
++
+     .line 39
+     new-instance v0, Ljava/util/HashMap;
+ 
+@@ -1040,36 +1051,110 @@
+     return-object p0
  .end method
  
++.method public static isAlt(Ljava/lang/String;)Z
++    .locals 3
++
++    if-nez p0, :cond_0
++
++    const/4 v0, 0x0
++
++    return v0
++
++    :cond_0
++    sget-object v0, Lyumi/music/tv/Gray;->ALT:Ljava/util/regex/Pattern;
++
++    invoke-virtual {v0, p0}, Ljava/util/regex/Pattern;->matcher(Ljava/lang/CharSequence;)Ljava/util/regex/Matcher;
++
++    move-result-object v0
++
++    invoke-virtual {v0}, Ljava/util/regex/Matcher;->find()Z
++
++    move-result v0
++
++    new-instance v1, Ljava/lang/StringBuilder;
++
++    invoke-direct {v1}, Ljava/lang/StringBuilder;-><init>()V
++
++    const-string v2, "isAlt: "
++
++    invoke-virtual {v1, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
++
++    invoke-virtual {v1, p0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
++
++    const-string v2, " -> "
++
++    invoke-virtual {v1, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
++
++    invoke-virtual {v1, v0}, Ljava/lang/StringBuilder;->append(Z)Ljava/lang/StringBuilder;
++
++    invoke-virtual {v1}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
++
++    move-result-object v1
++
++    invoke-static {v1}, Lyumi/music/tv/YLog;->log(Ljava/lang/String;)V
++
++    return v0
++.end method
++
  .method private static ok(Ljava/lang/String;)Z
 -    .locals 2
 +    .locals 3
@@ -44,7 +115,8 @@
 -    :cond_0
 -    const/4 p0, 0x0
 +    move-result v1
-+
+ 
+-    return p0
 +    if-nez v1, :cond_0
 +
 +    const-string v1, "/newh5"
@@ -56,8 +128,7 @@
 +    if-nez v1, :cond_0
 +
 +    const-string v1, "/download"
- 
--    return p0
++
 +    invoke-virtual {p0, v1}, Ljava/lang/String;->contains(Ljava/lang/CharSequence;)Z
 +
 +    move-result v1

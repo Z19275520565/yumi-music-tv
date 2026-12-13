@@ -1,6 +1,6 @@
 # smali 补丁包
 
-这七个文件是 v1.0.46 → v1.0.57 期间所有改动的 **unified diff**，直接对应 `apktool d` 出来的 smali 源码。
+这七个文件是 v1.0.46 → v1.0.71 期间所有改动的 **unified diff**，直接对应 `apktool d` 出来的 smali 源码。
 不是重新写的类，只动了几行常量和方法体，方便你审。
 
 ## 怎么用
@@ -32,8 +32,8 @@ apksigner sign --ks your.jks --out YUMI-MUSIC-TV.apk aligned.apk
 | `Mp3Player.patch` | **快进直接跳片尾**（已真机验证） | 两处 `mul-int/lit16 ... 0x1f40` → `0x3e8`。毫秒转字节的码率换算从 ×8000 改成 ×1000，配合后面的 `/8` 才是正确字节/秒 |
 | `PlayerScene.patch` | **长按暂停自动换源**（已真机验证） | `preKey()` 里确定键长按换源阈值 `0x6` → `0x7fff`（等于禁用）；顺带长按快进阈值 `0x4` → `0xc`、步长 20s → 10s、toast 文案同步 |
 | `SearchScene$10.patch` | **TV 键盘弹出即被收回** | `run()` 开头插入 `return-void` 整段置空（原逻辑是 60px 阈值判断键盘有没有展开，TV 输入法冷启动慢必然误判） |
-| `SearchScene.patch` | 键盘被收回 + **搜索后焦点错位** | 唤起输入法延时 `0xc8`(200ms) → `0x320`(800ms)；`submitIme()` 里焦点从 `results` 改回 `input` |
-| `Gray.patch` | **酷我假链接被当成播放成功** | 重写私有方法 `ok()`：http 开头的判断之后，追加排除 `m.kuwo.cn` / `/newh5` / `/download` / `kuwo.cn/client` |
+| `SearchScene.patch` | 键盘被收回 + **搜索后焦点错位** + **搜索过滤改版** | 唤起输入法延时 `0xc8` → `0x320`；`submitIme()` 焦点从 `results` 改回 `input`；新增 `access$120`（取 input zone）；`access$900` 改为"正序扫描 `Gray.isAlt`，只保留原唱" |
+| `Gray.patch` | **酷我假链接被当成播放成功** + **改版判定** | 重写 `ok()`，追加排除 `m.kuwo.cn` / `/newh5` / `/download` / `kuwo.cn/client`；新增 `ALT` 正则与 `isAlt(String)` |
 | `ImportParser.patch` | **导入歌单解析不到歌曲** | 歌单接口 URL 追加 `&pcmp4=1&vipver=MUSIC_9.1.1.2` |
 | `Player$1$3.patch` | 自动换源重试次数 | `0x2` → `0x4` |
 
@@ -70,6 +70,6 @@ if-nez v11, :cond_2
 
 ## 已知没修好的
 
-1. **原唱判定** — 搜索结果歌名歌手都对、播放是翻唱。1.0.55/1.0.56 用收紧评分的方式试过，导致候选被过度淘汰、播放卡顿变调，已回滚。正确方向应该是在 `candidates()` 里做排除（剔除带括号的改版、翻唱关键词），而不是动评分阈值。
+1. ~~**原唱判定**~~ — 1.0.71 已解决：不再动评分，改在检索结果 getter 里按歌名关键词排除 DJ / 伴奏 / 翻唱 / 纯音乐 / 铃声 / 片段 / 慢摇 / 抖音 / 加快 / 降调 / 升调 / 男女声版。
 2. **部分歌曲变慢 0.5/0.3 倍并伴随卡顿** — `Mp3Player` 解析 MP3 帧头时没有读 MPEG version 位：采样率表 `{44100, 48000, 32000, 22050}` 是按下标直取的，`index == 3` 时强制 22050，MPEG2 / MPEG2.5 与 AAC 流会被配错 `MediaCodec` 采样率。这个还没动。
-3. 除 `Mp3Player.patch` 和 `PlayerScene.patch` 外，其余补丁**未经真机完整验证**。
+3. `Mp3Player` / `PlayerScene` 已真机验证；`SearchScene` / `Gray` / `SearchScene$10` 在雷电模拟器（Android 9 TV）验证通过。
