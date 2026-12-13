@@ -1,7 +1,7 @@
-# 补丁说明 v1.0.47 → v1.0.71
+# 补丁说明 v1.0.47 → v1.0.74
 
 这批改动基于 **v1.0.46 官方包 apktool 反编译**（无源码），全部为 smali 层定点修改，逐版可叠加。
-每个版本的 APK 已发布在 fork 的 Releases（tag `v1.0.47` ~ `v1.0.71`），文件名统一为 `YUMI-MUSIC-TV-<version>.apk`。
+每个版本的 APK 已发布在 fork 的 Releases（tag `v1.0.47` ~ `v1.0.74`），文件名统一为 `YUMI-MUSIC-TV-<version>.apk`。
 
 > 所有修改均未改动包名、签名逻辑与更新检查地址；签名使用自建 keystore，与原包不同，**用户从 1.0.8 升级到这批包需先卸载**。
 
@@ -203,6 +203,46 @@ sput-object v0, Lyumi/music/tv/Gray;->ALT:Ljava/util/regex/Pattern;
 - 判定条件别写反：`if-eqz isAlt, :next` 会保留 DJ 版、删掉原唱（1.0.69 现象），正确是 `if-nez`。
 
 **结果**：`zhoujielun` 40 首 → 35 首，`(DJ 阿若版)`/`(纯音乐)`/`(女声版)` 全部消失，列表恢复正常原唱；`结果 35 首`。
+
+---
+
+## 1.0.72 ~ 1.0.74 播放端：不再用翻唱顶替原唱（已模拟器验证）
+
+**文件**：`smali/yumi/music/tv/Gray.smali`
+
+1.0.71 只过滤了搜索结果，播放时仍有问题：点《发如雪》，原源（QQ）拿不到直链，换源逻辑按"同名 + 同歌手"的评分阈值把 **酷狗的《发如雪 (DJ赵允哲、DJ Wave版)》** 选中了 —— 原 `SPAM` 正则要求 `dj版` 连写，`(DJ赵允哲、DJ Wave版)` 匹配不上，于是评分 62 分直接过 52 门槛。
+
+三处修改：
+
+```smali
+# candidates()：候选里再跑一遍 isAlt，命中直接跳过（放在 soda 判断之前）
+:cond_3
+iget-object v2, v1, Lyumi/music/tv/model/Song;->name:Ljava/lang/String;
+invoke-static {v2}, Lyumi/music/tv/Gray;->isAlt(Ljava/lang/String;)Z
+move-result v2
+if-eqz v2, :cond_3a
+goto :goto_2                     # 是改版 → 丢弃这个候选
+:cond_3a
+...（原 soda 判断）
+
+# candidates()：5sing（翻唱站）整体排除
+const-string v2, "fivesing"
+iget-object v3, v1, Lyumi/music/tv/model/Song;->source:Ljava/lang/String;
+invoke-virtual {v2, v3}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+move-result v2
+if-eqz v2, :cond_4
+goto :goto_2
+
+# score()：歌手不一致从 -18 加重到 -60，保证跌破 52 门槛
+:cond_4
+add-int/lit8 v0, v0, -0x3c
+```
+
+同时把 `ALT` 正则补全：`[Dd][Jj]`（覆盖 DJ/dj 任意大小写组合）、女生版、R&B版、Demo、Live、现场、翻自、Mix、致敬、钢琴/吉他、8D/3D、升key/降key、完整版等。
+
+**结果**：搜 `zhoujielun` 结果 40 → 29 首；点《发如雪》不再跳 DJ 版，换源候选（2 个）都取不到直链时，提示改成 **「缺少原唱音源（已跳过改版/翻唱）」**，宁可放不出声也不放翻唱。
+
+> 说明：周杰伦这类版权在 QQ/酷狗的曲目，非会员拿不到原唱直链（酷我上只有翻唱/纯音乐）。这是版权限制，不是过滤逻辑的 bug —— 想要这些歌能播，只能接自己的会员账号或别的授权源。
 
 ---
 

@@ -14,7 +14,7 @@
      sput-object v0, Lyumi/music/tv/Gray;->PUNCT:Ljava/util/regex/Pattern;
  
 +    .line 37
-+    const-string v0, "[\uff08(\\[\u3010][^\uff09)\\]\u3011]*(DJ|dj|Dj|\u4f34\u594f|\u7ffb\u5531|\u7eaf\u97f3\u4e50|\u94c3\u58f0|\u7247\u6bb5|\u6162\u6447|\u6296\u97f3|\u52a0\u5feb|\u964d\u8c03|\u5347\u8c03|\u5973\u58f0\u7248|\u7537\u58f0\u7248)"
++    const-string v0, "[\\uff08(\\[\\u3010][^\\uff09)\\]\\]\\u3011]*([Dd][Jj]|\u4f34\u594f|\u7ffb\u5531|\u7eaf\u97f3\u4e50|\u94c3\u58f0|\u7247\u6bb5|\u6162\u6447|\u6296\u97f3|\u52a0\u5feb|\u52a0\u901f|\u51cf\u901f|\u964d\u8c03|\u5347\u8c03|\u5973\u58f0\u7248|\u5973\u751f\u7248|\u7537\u58f0\u7248|\u7537\u7248|\u5973\u7248|R&B\u7248|R&B|Demo|demo|Live|live|\u73b0\u573a|\u7ffb\u81ea|cover|Cover|remix|Remix|Mix|\u81f4\u656c|\u4e50\u5668|\u94a2\u7434|\u5409\u4ed6|\u53e3\u7434|8D|3D|\u73af\u7ed5|\u5347key|\u964dkey|KTV|ktv|\u5b8c\u6574\u7248)"
 +
 +    invoke-static {v0}, Ljava/util/regex/Pattern;->compile(Ljava/lang/String;)Ljava/util/regex/Pattern;
 +
@@ -25,7 +25,72 @@
      .line 39
      new-instance v0, Ljava/util/HashMap;
  
-@@ -1040,36 +1051,110 @@
+@@ -538,6 +549,17 @@
+ 
+     .line 210
+     :cond_3
++    iget-object v2, v1, Lyumi/music/tv/model/Song;->name:Ljava/lang/String;
++
++    invoke-static {v2}, Lyumi/music/tv/Gray;->isAlt(Ljava/lang/String;)Z
++
++    move-result v2
++
++    if-eqz v2, :cond_3a
++
++    goto :goto_2
++
++    :cond_3a
+     const-string v2, "soda"
+ 
+     iget-object v3, v1, Lyumi/music/tv/model/Song;->source:Ljava/lang/String;
+@@ -546,6 +568,19 @@
+ 
+     move-result v2
+ 
++    if-eqz v2, :cond_3b
++
++    goto :goto_2
++
++    :cond_3b
++    const-string v2, "fivesing"
++
++    iget-object v3, v1, Lyumi/music/tv/model/Song;->source:Ljava/lang/String;
++
++    invoke-virtual {v2, v3}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
++
++    move-result v2
++
+     if-eqz v2, :cond_4
+ 
+     goto :goto_2
+@@ -671,6 +706,26 @@
+     move-result-object v0
+ 
+     :cond_9
++    invoke-interface {v0}, Ljava/util/List;->size()I
++
++    move-result v1
++
++    new-instance v2, Ljava/lang/StringBuilder;
++
++    invoke-direct {v2}, Ljava/lang/StringBuilder;-><init>()V
++
++    const-string v3, "\u5019\u9009="
++
++    invoke-virtual {v2, v3}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
++
++    invoke-virtual {v2, v1}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
++
++    invoke-virtual {v2}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
++
++    move-result-object v2
++
++    invoke-static {v2}, Lyumi/music/tv/YLog;->log(Ljava/lang/String;)V
++
+     return-object v0
+ .end method
+ 
+@@ -1040,36 +1095,110 @@
      return-object p0
  .end method
  
@@ -150,3 +215,68 @@
  .end method
  
  .method private static race(Ljava/util/List;IJ)Lyumi/music/tv/Gray$Pick;
+@@ -1708,6 +1837,46 @@
+ 
+     sput-object v0, Lyumi/music/tv/Gray;->lastInfo:Ljava/lang/String;
+ 
++    new-instance v0, Ljava/lang/StringBuilder;
++
++    invoke-direct {v0}, Ljava/lang/StringBuilder;-><init>()V
++
++    const-string v1, "\u6362\u6e90\u2192"
++
++    invoke-virtual {v0, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
++
++    iget-object v1, v2, Lyumi/music/tv/Gray$Pick;->song:Lyumi/music/tv/model/Song;
++
++    iget-object v1, v1, Lyumi/music/tv/model/Song;->name:Ljava/lang/String;
++
++    invoke-virtual {v0, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
++
++    const-string v1, " | "
++
++    invoke-virtual {v0, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
++
++    iget-object v1, v2, Lyumi/music/tv/Gray$Pick;->song:Lyumi/music/tv/model/Song;
++
++    invoke-virtual {v1}, Lyumi/music/tv/model/Song;->sourceName()Ljava/lang/String;
++
++    move-result-object v1
++
++    invoke-virtual {v0, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
++
++    const-string v1, " | "
++
++    invoke-virtual {v0, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
++
++    iget-object v1, v2, Lyumi/music/tv/Gray$Pick;->url:Ljava/lang/String;
++
++    invoke-virtual {v0, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
++
++    invoke-virtual {v0}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
++
++    move-result-object v0
++
++    invoke-static {v0}, Lyumi/music/tv/YLog;->log(Ljava/lang/String;)V
++
+     .line 117
+     sput-object v8, Lyumi/music/tv/Gray;->lastError:Ljava/lang/String;
+ 
+@@ -1781,7 +1950,7 @@
+     goto :goto_2
+ 
+     :cond_6
+-    const-string v0, "\u8be5\u66f2\u76ee\u6682\u65e0\u53ef\u64ad\u97f3\u9891\u6e90"
++    const-string v0, "\u7f3a\u5c11\u539f\u5531\u97f3\u6e90\uff08\u5df2\u8df3\u8fc7\u6539\u7248/\u7ffb\u5531\uff09"
+ 
+     :goto_2
+     invoke-direct {v1, v0}, Ljava/lang/Exception;-><init>(Ljava/lang/String;)V
+@@ -1937,7 +2106,7 @@
+     goto :goto_2
+ 
+     :cond_4
+-    add-int/lit8 v0, v0, -0x12
++    add-int/lit8 v0, v0, -0x3c
+ 
+     goto :goto_3
+ 

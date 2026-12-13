@@ -1,6 +1,6 @@
 # smali 补丁包
 
-这七个文件是 v1.0.46 → v1.0.71 期间所有改动的 **unified diff**，直接对应 `apktool d` 出来的 smali 源码。
+这七个文件是 v1.0.46 → v1.0.74 期间所有改动的 **unified diff**，直接对应 `apktool d` 出来的 smali 源码。
 不是重新写的类，只动了几行常量和方法体，方便你审。
 
 ## 怎么用
@@ -33,7 +33,7 @@ apksigner sign --ks your.jks --out YUMI-MUSIC-TV.apk aligned.apk
 | `PlayerScene.patch` | **长按暂停自动换源**（已真机验证） | `preKey()` 里确定键长按换源阈值 `0x6` → `0x7fff`（等于禁用）；顺带长按快进阈值 `0x4` → `0xc`、步长 20s → 10s、toast 文案同步 |
 | `SearchScene$10.patch` | **TV 键盘弹出即被收回** | `run()` 开头插入 `return-void` 整段置空（原逻辑是 60px 阈值判断键盘有没有展开，TV 输入法冷启动慢必然误判） |
 | `SearchScene.patch` | 键盘被收回 + **搜索后焦点错位** + **搜索过滤改版** | 唤起输入法延时 `0xc8` → `0x320`；`submitIme()` 焦点从 `results` 改回 `input`；新增 `access$120`（取 input zone）；`access$900` 改为"正序扫描 `Gray.isAlt`，只保留原唱" |
-| `Gray.patch` | **酷我假链接被当成播放成功** + **改版判定** | 重写 `ok()`，追加排除 `m.kuwo.cn` / `/newh5` / `/download` / `kuwo.cn/client`；新增 `ALT` 正则与 `isAlt(String)` |
+| `Gray.patch` | **酷我假链接** + **改版判定** + **换源不再选翻唱** | 重写 `ok()`；新增 `ALT` 正则与 `isAlt(String)`；`candidates()` 里过滤改版与 5sing 源；`score()` 歌手不一致 -18 → -60 |
 | `ImportParser.patch` | **导入歌单解析不到歌曲** | 歌单接口 URL 追加 `&pcmp4=1&vipver=MUSIC_9.1.1.2` |
 | `Player$1$3.patch` | 自动换源重试次数 | `0x2` → `0x4` |
 
