@@ -1,5 +1,5 @@
---- a/smali/yumi/music/tv/Gray.smali
-+++ b/smali/yumi/music/tv/Gray.smali
+--- build48/clean46/smali/yumi/music/tv/Gray.smali	2026-12-12 22:24:08.349554000 +0800
++++ build48/dec/smali/yumi/music/tv/Gray.smali	2026-12-16 11:32:01.689385000 +0800
 @@ -36,6 +36,8 @@
  
  .field private static final PUNCT:Ljava/util/regex/Pattern;
@@ -14,7 +14,7 @@
      sput-object v0, Lyumi/music/tv/Gray;->PUNCT:Ljava/util/regex/Pattern;
  
 +    .line 37
-+    const-string v0, "[\\uff08(\\[\\u3010][^\\uff09)\\]\\]\\u3011]*([Dd][Jj]|\u4f34\u594f|\u7ffb\u5531|\u7eaf\u97f3\u4e50|\u94c3\u58f0|\u7247\u6bb5|\u6162\u6447|\u6296\u97f3|\u52a0\u5feb|\u52a0\u901f|\u51cf\u901f|\u964d\u8c03|\u5347\u8c03|\u5973\u58f0\u7248|\u5973\u751f\u7248|\u7537\u58f0\u7248|\u7537\u7248|\u5973\u7248|R&B\u7248|R&B|Demo|demo|Live|live|\u73b0\u573a|\u7ffb\u81ea|cover|Cover|remix|Remix|Mix|\u81f4\u656c|\u4e50\u5668|\u94a2\u7434|\u5409\u4ed6|\u53e3\u7434|8D|3D|\u73af\u7ed5|\u5347key|\u964dkey|KTV|ktv|\u5b8c\u6574\u7248)"
++    const-string v0, "(?:[\uff08(\\[\u3010][^\uff09)\\]\u3011]{0,40}(?:DJ|dj|Dj|\u4f34\u594f|\u7ffb\u5531|\u7ffb\u594f|\u7eaf\u97f3\u4e50|\u94c3\u58f0|\u7247\u6bb5|\u6162\u6447|\u6296\u97f3|\u52a0\u5feb|\u52a0\u901f|\u51cf\u901f|\u964d\u8c03|\u5347\u8c03|\u5973\u58f0\u7248|\u5973\u751f\u7248|\u7537\u58f0\u7248|\u7537\u7248|\u5973\u7248|R&B\u7248|R&B|Demo|demo|Live|live|\u73b0\u573a|\u7ffb\u81ea|cover|Cover|remix|Remix|Mix|\u81f4\u656c|\u4e50\u5668|\u94a2\u7434|\u5409\u4ed6|\u53e3\u7434|8D|3D|\u73af\u7ed5|\u5347key|\u964dkey|KTV|ktv|\u5b8c\u6574\u7248|\u7ae5\u58f0|\u7ae5\u97f3|\u6f14\u5531\u4f1a|\u6bd5\u4e1a\u6b4c|\u4e32\u70e7|\u6539\u7f16|\u91cd\u5236|\u548c\u58f0|\u6e05\u5531|\u65e0\u4f34\u594f|instrumental|Instrumental|karaoke|Karaoke|\u6f14\u5531\u7248|\u6f14\u594f\u7248|\u5176\u4ed6|mp3|m4a|flac|wav|ape|\u65e0\u635f|\u6d88\u97f3|\u65cb\u5f8b|\u9ad8\u97f3\u8d28|\u91cd\u7f6e))|(?:\u539f\u7248\u4f34\u594f|\u7eaf\u4f34\u594f|\u4f34\u594f|\u7eaf\u97f3\u4e50|\u7ffb\u5531|\u7ffb\u594f|\u6f14\u5531\u4f1a\u7248|\u6f14\u5531\u4f1a|live\u7248|Live\u7248|\u73b0\u573a\u7248|\u7ae5\u58f0\u7248|\u7ae5\u97f3\u7248|\u6bd5\u4e1a\u6b4c|\u6e05\u5531|\u4e32\u70e7|\u5973\u58f0\u7248|\u5973\u751f\u7248|\u7537\u58f0\u7248|\u7537\u7248|\u5973\u7248|\u94c3\u58f0\u7248|\u94c3\u58f0|\u6296\u97f3\u7248|\u52a0\u901f\u7248|\u51cf\u901f\u7248|\u964d\u8c03\u7248|\u5347\u8c03\u7248|8D\u7248|3D\u73af\u7ed5|\u73af\u7ed5\u7248|KTV\u7248|DJ\u7248|dj\u7248|\u6162\u6447\u7248|\u6539\u7f16\u7248|\u91cd\u5236\u7248|\u65e0\u4f34\u594f|\u548c\u58f0\u7248|\u94a2\u7434\u7248|\u5409\u4ed6\u7248|\u4e50\u5668\u7248|\u53e4\u7b5d\u7248|\u4e8c\u80e1\u7248|\u5522\u5450\u7248|\u53e3\u7434\u7248|\u8428\u514b\u65af\u7248|\u5c0f\u63d0\u7434\u7248|\u7eaf\u4eab\u7248|\u7ffb\u81ea|\u81f4\u656c\u7248|\u7ae5\u58f0|\u7ffb\u594f\u7248|\u6f14\u5531\u7248|\u6f14\u594f\u7248|\u6d88\u97f3\u7248|\u65e0\u635f)"
 +
 +    invoke-static {v0}, Ljava/util/regex/Pattern;->compile(Ljava/lang/String;)Ljava/util/regex/Pattern;
 +
@@ -25,7 +25,7 @@
      .line 39
      new-instance v0, Ljava/util/HashMap;
  
-@@ -538,6 +549,17 @@
+@@ -538,6 +549,32 @@
  
      .line 210
      :cond_3
@@ -40,10 +40,25 @@
 +    goto :goto_2
 +
 +    :cond_3a
++    iget-object v2, v1, Lyumi/music/tv/model/Song;->name:Ljava/lang/String;
++
++    iget-object v3, p0, Lyumi/music/tv/model/Song;->name:Ljava/lang/String;
++
++    iget-object v4, p0, Lyumi/music/tv/model/Song;->artist:Ljava/lang/String;
++
++    invoke-static {v2, v3, v4}, Lyumi/music/tv/Gray;->sameTitle(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Z
++
++    move-result v2
++
++    if-nez v2, :cond_3c
++
++    goto :goto_2
++
++    :cond_3c
      const-string v2, "soda"
  
      iget-object v3, v1, Lyumi/music/tv/model/Song;->source:Ljava/lang/String;
-@@ -546,6 +568,19 @@
+@@ -546,6 +583,19 @@
  
      move-result v2
  
@@ -63,7 +78,7 @@
      if-eqz v2, :cond_4
  
      goto :goto_2
-@@ -671,6 +706,26 @@
+@@ -671,6 +721,26 @@
      move-result-object v0
  
      :cond_9
@@ -90,10 +105,186 @@
      return-object v0
  .end method
  
-@@ -1040,36 +1095,110 @@
+@@ -1040,36 +1110,286 @@
      return-object p0
  .end method
  
++.method private static sameTitle(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Z
++    .locals 8
++
++    if-eqz p0, :ret_false
++
++    if-eqz p1, :ret_false
++
++    invoke-virtual {p1}, Ljava/lang/String;->length()I
++
++    move-result v1
++
++    if-nez v1, :ret_false
++
++    const-string v1, "[\\s\u3000\u00a0]+"
++
++    invoke-static {v1}, Ljava/util/regex/Pattern;->compile(Ljava/lang/String;)Ljava/util/regex/Pattern;
++
++    move-result-object v1
++
++    invoke-virtual {v1, p0}, Ljava/util/regex/Pattern;->matcher(Ljava/lang/CharSequence;)Ljava/util/regex/Matcher;
++
++    move-result-object v0
++
++    const-string v3, ""
++
++    invoke-virtual {v0, v3}, Ljava/util/regex/Matcher;->replaceAll(Ljava/lang/String;)Ljava/lang/String;
++
++    move-result-object v0
++
++    invoke-virtual {v0}, Ljava/lang/String;->toLowerCase()Ljava/lang/String;
++
++    move-result-object v0
++
++    invoke-virtual {v1, p1}, Ljava/util/regex/Pattern;->matcher(Ljava/lang/CharSequence;)Ljava/util/regex/Matcher;
++
++    move-result-object v2
++
++    invoke-virtual {v2, v3}, Ljava/util/regex/Matcher;->replaceAll(Ljava/lang/String;)Ljava/lang/String;
++
++    move-result-object v2
++
++    invoke-virtual {v2}, Ljava/lang/String;->toLowerCase()Ljava/lang/String;
++
++    move-result-object v2
++
++    invoke-virtual {v0, v2}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
++
++    move-result v4
++
++    if-nez v4, :cond_1
++
++    const/4 v4, 0x1
++
++    return v4
++
++    :cond_1
++    if-eqz p2, :ret_false
++
++    invoke-virtual {p2}, Ljava/lang/String;->length()I
++
++    move-result v4
++
++    if-nez v4, :ret_false
++
++    invoke-virtual {v1, p2}, Ljava/util/regex/Pattern;->matcher(Ljava/lang/CharSequence;)Ljava/util/regex/Matcher;
++
++    move-result-object v5
++
++    invoke-virtual {v5, v3}, Ljava/util/regex/Matcher;->replaceAll(Ljava/lang/String;)Ljava/lang/String;
++
++    move-result-object v5
++
++    invoke-virtual {v5}, Ljava/lang/String;->toLowerCase()Ljava/lang/String;
++
++    move-result-object v5
++
++    new-instance v6, Ljava/lang/StringBuilder;
++
++    invoke-direct {v6}, Ljava/lang/StringBuilder;-><init>()V
++
++    invoke-virtual {v6, v5}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
++
++    invoke-virtual {v6, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
++
++    invoke-virtual {v6}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
++
++    move-result-object v6
++
++    invoke-virtual {v0, v6}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
++
++    move-result v7
++
++    if-nez v7, :cond_2
++
++    goto :cond_hit
++
++    :cond_2
++    new-instance v6, Ljava/lang/StringBuilder;
++
++    invoke-direct {v6}, Ljava/lang/StringBuilder;-><init>()V
++
++    invoke-virtual {v6, v5}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
++
++    const-string v7, "-"
++
++    invoke-virtual {v6, v7}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
++
++    invoke-virtual {v6, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
++
++    invoke-virtual {v6}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
++
++    move-result-object v6
++
++    invoke-virtual {v0, v6}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
++
++    move-result v7
++
++    if-nez v7, :cond_3
++
++    goto :cond_hit
++
++    :cond_3
++    new-instance v6, Ljava/lang/StringBuilder;
++
++    invoke-direct {v6}, Ljava/lang/StringBuilder;-><init>()V
++
++    invoke-virtual {v6, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
++
++    const-string v7, "-"
++
++    invoke-virtual {v6, v7}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
++
++    invoke-virtual {v6, v5}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
++
++    invoke-virtual {v6}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
++
++    move-result-object v6
++
++    invoke-virtual {v0, v6}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
++
++    move-result v7
++
++    if-nez v7, :cond_4
++
++    goto :cond_hit
++
++    :cond_4
++    new-instance v6, Ljava/lang/StringBuilder;
++
++    invoke-direct {v6}, Ljava/lang/StringBuilder;-><init>()V
++
++    invoke-virtual {v6, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
++
++    invoke-virtual {v6, v5}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
++
++    invoke-virtual {v6}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
++
++    move-result-object v6
++
++    invoke-virtual {v0, v6}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
++
++    move-result v7
++
++    if-nez v7, :ret_false
++
++    :cond_hit
++    const/4 v4, 0x1
++
++    return v4
++
++    :ret_false
++    const/4 v4, 0x0
++
++    return v4
++.end method
++
 +.method public static isAlt(Ljava/lang/String;)Z
 +    .locals 3
 +
@@ -215,7 +406,7 @@
  .end method
  
  .method private static race(Ljava/util/List;IJ)Lyumi/music/tv/Gray$Pick;
-@@ -1708,6 +1837,46 @@
+@@ -1708,6 +2028,46 @@
  
      sput-object v0, Lyumi/music/tv/Gray;->lastInfo:Ljava/lang/String;
  
@@ -262,7 +453,7 @@
      .line 117
      sput-object v8, Lyumi/music/tv/Gray;->lastError:Ljava/lang/String;
  
-@@ -1781,7 +1950,7 @@
+@@ -1781,7 +2141,7 @@
      goto :goto_2
  
      :cond_6
@@ -271,7 +462,7 @@
  
      :goto_2
      invoke-direct {v1, v0}, Ljava/lang/Exception;-><init>(Ljava/lang/String;)V
-@@ -1937,7 +2106,7 @@
+@@ -1937,7 +2297,7 @@
      goto :goto_2
  
      :cond_4
