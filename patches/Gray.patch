@@ -1,5 +1,5 @@
---- build48/clean46/smali/yumi/music/tv/Gray.smali	2026-12-12 22:24:08.349554000 +0800
-+++ build48/dec/smali/yumi/music/tv/Gray.smali	2026-12-16 11:32:01.689385000 +0800
+--- clean46/smali/yumi/music/tv/Gray.smali	2026-12-12 22:24:08.349554000 +0800
++++ dec/smali/yumi/music/tv/Gray.smali	2026-12-16 11:50:32.361984000 +0800
 @@ -36,6 +36,8 @@
  
  .field private static final PUNCT:Ljava/util/regex/Pattern;
@@ -105,10 +105,81 @@
      return-object v0
  .end method
  
-@@ -1040,36 +1110,286 @@
+@@ -1040,36 +1110,357 @@
      return-object p0
  .end method
  
++.method private static sameBase(Ljava/lang/String;Ljava/lang/String;)Z
++    .locals 5
++
++    if-eqz p0, :ret_f
++
++    if-eqz p1, :ret_f
++
++    const-string v0, "[\\s\u3000\u00a0]+"
++
++    invoke-static {v0}, Ljava/util/regex/Pattern;->compile(Ljava/lang/String;)Ljava/util/regex/Pattern;
++
++    move-result-object v0
++
++    const-string v1, ""
++
++    const-string v2, "[（(\\[\u3010][^）)\\]\u3011]*[）)\\]\u3011]\\s*$"
++
++    invoke-static {v2}, Ljava/util/regex/Pattern;->compile(Ljava/lang/String;)Ljava/util/regex/Pattern;
++
++    move-result-object v2
++
++    invoke-virtual {v2, p0}, Ljava/util/regex/Pattern;->matcher(Ljava/lang/CharSequence;)Ljava/util/regex/Matcher;
++
++    move-result-object v3
++
++    invoke-virtual {v3, v1}, Ljava/util/regex/Matcher;->replaceAll(Ljava/lang/String;)Ljava/lang/String;
++
++    move-result-object v3
++
++    invoke-virtual {v0, v3}, Ljava/util/regex/Pattern;->matcher(Ljava/lang/CharSequence;)Ljava/util/regex/Matcher;
++
++    move-result-object v4
++
++    invoke-virtual {v4, v1}, Ljava/util/regex/Matcher;->replaceAll(Ljava/lang/String;)Ljava/lang/String;
++
++    move-result-object v4
++
++    invoke-virtual {v4}, Ljava/lang/String;->toLowerCase()Ljava/lang/String;
++
++    move-result-object v4
++
++    invoke-virtual {v0, p1}, Ljava/util/regex/Pattern;->matcher(Ljava/lang/CharSequence;)Ljava/util/regex/Matcher;
++
++    move-result-object v3
++
++    invoke-virtual {v3, v1}, Ljava/util/regex/Matcher;->replaceAll(Ljava/lang/String;)Ljava/lang/String;
++
++    move-result-object v3
++
++    invoke-virtual {v3}, Ljava/lang/String;->toLowerCase()Ljava/lang/String;
++
++    move-result-object v3
++
++    invoke-virtual {v4}, Ljava/lang/String;->length()I
++
++    move-result v0
++
++    if-lez v0, :ret_f
++
++    invoke-virtual {v4, v3}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
++
++    move-result v0
++
++    return v0
++
++    :ret_f
++    const/4 v0, 0x0
++
++    return v0
++.end method
++
 +.method private static sameTitle(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Z
 +    .locals 8
 +
@@ -406,7 +477,27 @@
  .end method
  
  .method private static race(Ljava/util/List;IJ)Lyumi/music/tv/Gray$Pick;
-@@ -1708,6 +2028,46 @@
+@@ -1468,6 +1859,19 @@
+ 
+     .line 67
+     :goto_0
++    const/4 v11, 0x4
++
++    if-lt v5, v11, :retry_ok
++
++    new-instance v11, Ljava/lang/Exception;
++
++    const-string v12, "\u591a\u6b21\u6362\u6e90\u5931\u8d25\uff0c\u5df2\u8df3\u8fc7\u8be5\u66f2"
++
++    invoke-direct {v11, v12}, Ljava/lang/Exception;-><init>(Ljava/lang/String;)V
++
++    throw v11
++
++    :retry_ok
+     invoke-static {}, Ljava/lang/System;->currentTimeMillis()J
+ 
+     move-result-wide v6
+@@ -1708,6 +2112,46 @@
  
      sput-object v0, Lyumi/music/tv/Gray;->lastInfo:Ljava/lang/String;
  
@@ -453,7 +544,7 @@
      .line 117
      sput-object v8, Lyumi/music/tv/Gray;->lastError:Ljava/lang/String;
  
-@@ -1781,7 +2141,7 @@
+@@ -1781,7 +2225,7 @@
      goto :goto_2
  
      :cond_6
@@ -462,7 +553,7 @@
  
      :goto_2
      invoke-direct {v1, v0}, Ljava/lang/Exception;-><init>(Ljava/lang/String;)V
-@@ -1937,7 +2297,7 @@
+@@ -1937,7 +2381,7 @@
      goto :goto_2
  
      :cond_4
